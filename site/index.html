@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Smash & Grill — Крафтова бургерна та доставка їжі</title>
+  <meta name="description" content="Гарячі смеш-бургери з мармурової яловичини, конструктор власного бургера та швидка доставка за 39 хвилин.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,600..900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-bar">
+      <a class="logo" href="#top" aria-label="Smash & Grill — на головну">
+        <span class="logo-icon" aria-hidden="true">🍔</span>
+        <span>Smash<span class="accent-txt">&amp;</span>Grill</span>
+      </a>
+
+      <nav class="nav" id="mainNav" aria-label="Основна навігація">
+        <a href="#menu">Меню</a>
+        <a href="#builder">Конструктор</a>
+        <a href="#tracking">Трекінг замовлення</a>
+        <a href="#checkout">Кошик та Оплата</a>
+      </nav>
+
+      <div class="top-actions">
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Перемкнути тему" title="Змінити тему">
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+
+        <a class="cart-pill" href="#checkout" id="headerCartBtn" data-testid="header-cart">
+          <span>🛒 Кошик:</span>
+          <b id="cartCount">0</b>
+          <span class="cart-sep">|</span>
+          <span id="cartHeaderTotal">0 ₴</span>
+        </a>
+
+        <button class="icon-btn burger" id="menuToggle" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="Відкрити меню">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <div class="badge">🔥 Доставка за 39 хвилин або бургер у подарунок</div>
+          <h1>Соковиті смеш-бургери з хрусткою скоринкою</h1>
+          <p class="lead">
+            Готуємо зі 100% фермерської яловичини на чавунному грилі, випікаємо картопляні булочки бріош щоранку.
+            Замовляй готовий хіт або збери власний крафт-бургер!
+          </p>
+          <div class="hero-btns">
+            <a class="btn" href="#menu">Обрати з меню</a>
+            <a class="btn outline" href="#builder">Зібрати свій бургер</a>
+          </div>
+          <div class="facts">
+            <div><b>39 хв</b><span>середній час доставки</span></div>
+            <div><b>від 600 ₴</b><span>безкоштовна доставка</span></div>
+            <div><b>-20%</b><span>промокод <code>BURGER20</code></span></div>
+            <div><b>100%</b><span>свіжа яловичина</span></div>
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <div class="promo-banner">
+            <span class="promo-tag">ХІТ ТИЖНЯ</span>
+            <h2>Дабл Чіз Смеш Комбо</h2>
+            <p>Дві соковиті котлети з мармурової яловичини, подвійний Чеддер, картопля фрі з трюфельним соусом та крафтова кола.</p>
+            <div class="promo-price-row">
+              <div>
+                <small class="old-price">410 ₴</small>
+                <strong class="new-price">345 ₴</strong>
+              </div>
+              <button class="btn" type="button" id="addHeroCombo" data-id="5">Замовити комбо +</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- МОДУЛЬ 1: МЕНЮ ТА ФІЛЬТРИ -->
+    <section id="menu">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <span class="eyebrow">Модуль 1 • Каталог страв</span>
+            <h2>Меню Smash &amp; Grill</h2>
+          </div>
+          <div class="filters" role="group" aria-label="Категорії меню">
+            <button class="filter-btn active" type="button" data-filter="all">Усі страви</button>
+            <button class="filter-btn" type="button" data-filter="burgers">Бургери</button>
+            <button class="filter-btn" type="button" data-filter="combos">Комбо-набори</button>
+            <button class="filter-btn" type="button" data-filter="snacks">Фрі та Снеки</button>
+            <button class="filter-btn" type="button" data-filter="drinks">Напої</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-box">
+            <input type="search" id="searchInput" placeholder="Пошук страви за назвою (наприклад, Бекон, Фрі, Кола)..." aria-label="Пошук страви">
+          </div>
+          <label class="spicy-toggle">
+            <input type="checkbox" id="spicyOnly">
+            <span>🌶️ Тільки гострі</span>
+          </label>
+          <div class="sort-box">
+            <select id="sortSelect" aria-label="Сортування за ціною">
+              <option value="default">Сортування: За популярністю</option>
+              <option value="asc">Ціна: від дешевших</option>
+              <option value="desc">Ціна: від дорожчих</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="menu-grid" id="menuGrid">
+          <!-- Картки страв рендеряться та фільтруються через script.js -->
+        </div>
+        <p id="emptyMenuMsg" class="empty-msg hidden">За вашим запитом страв не знайдено. Спробуйте змінити фільтр або пошуковий запит.</p>
+      </div>
+    </section>
+
+    <!-- МОДУЛЬ 2: КОНСТРУКТОР БУРГЕРА -->
+    <section id="builder" class="alt">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <span class="eyebrow">Модуль 2 • Кастомізація</span>
+            <h2>Конструктор крафт-бургера</h2>
+          </div>
+          <p class="sec-sub">Збери свій ідеальний бургер: обирай булку, котлету, додаткові топінги та фірмовий соус.</p>
+        </div>
+
+        <div class="builder-grid">
+          <div class="builder-controls">
+            <label for="bunSelect">1. Оберіть булочку</label>
+            <select id="bunSelect">
+              <option value="0" data-weight="70" data-kcal="190" data-name="Булочка Бріош класична">Булочка Бріош класична (базова)</option>
+              <option value="15" data-weight="75" data-kcal="200" data-name="Чорна крафтова булочка">Чорна крафтова булочка (+15 ₴)</option>
+              <option value="25" data-weight="65" data-kcal="160" data-name="Безглютенова фітнес-булочка">Безглютенова фітнес-булочка (+25 ₴)</option>
+            </select>
+
+            <label for="pattySelect">2. Оберіть основну котлету</label>
+            <select id="pattySelect">
+              <option value="185" data-weight="150" data-kcal="360" data-name="Яловичина Smash (150 г)">Яловичина Smash 150 г (185 ₴)</option>
+              <option value="275" data-weight="300" data-kcal="680" data-name="Подвійна яловичина Smash (300 г)">Подвійна яловичина Smash 300 г (275 ₴)</option>
+              <option value="175" data-weight="140" data-kcal="310" data-name="Хрустке куряче філе (140 г)">Хрустке куряче філе 140 г (175 ₴)</option>
+              <option value="240" data-weight="140" data-kcal="290" data-name="Рослинна котлета Beyond Meat">Рослинна котлета Beyond Meat (240 ₴)</option>
+            </select>
+
+            <fieldset class="addons">
+              <legend>3. Додаткові інгредієнти (топінги)</legend>
+              <label class="check">
+                <input type="checkbox" class="topping-cb" id="topCheese" value="35" data-weight="40" data-kcal="130" data-name="Подвійний Чеддер">
+                <span>🧀 Подвійний сир Чеддер (+35 ₴ / 40 г)</span>
+              </label>
+              <label class="check">
+                <input type="checkbox" class="topping-cb" id="topBacon" value="45" data-weight="35" data-kcal="160" data-name="Хрусткий бекон">
+                <span>🥓 Хрусткий смажений бекон (+45 ₴ / 35 г)</span>
+              </label>
+              <label class="check">
+                <input type="checkbox" class="topping-cb" id="topJalapeno" value="25" data-weight="25" data-kcal="15" data-name="Халапеньйо">
+                <span>🌶️ Перчик Халапеньйо (+25 ₴ / 25 г)</span>
+              </label>
+              <label class="check">
+                <input type="checkbox" class="topping-cb" id="topOnion" value="20" data-weight="30" data-kcal="45" data-name="Карамелізована цибуля">
+                <span>🧅 Карамелізована цибуля (+20 ₴ / 30 г)</span>
+              </label>
+            </fieldset>
+
+            <label for="sauceSelect">4. Фірмовий соус</label>
+            <select id="sauceSelect">
+              <option value="0" data-name="Соус Бургер класичний">Фірмовий соус Smash (безкоштовно)</option>
+              <option value="20" data-name="Трюфельний айолі">Трюфельний айолі (+20 ₴)</option>
+              <option value="15" data-name="Димний BBQ">Димний BBQ (+15 ₴)</option>
+              <option value="15" data-name="Гострий Шрірача">Гострий Шрірача 🌶️ (+15 ₴)</option>
+            </select>
+          </div>
+
+          <div class="builder-summary">
+            <h3>Ваш авторський бургер</h3>
+            <p id="customDesc" class="custom-desc">Булочка Бріош класична, Яловичина Smash (150 г), Соус Бургер класичний</p>
+
+            <div class="nutrition-row">
+              <div class="nut-box">
+                <small>Загальна вага</small>
+                <b id="customWeight">260 г</b>
+              </div>
+              <div class="nut-box">
+                <small>Енергетична цінність</small>
+                <b id="customKcal">610 ккал</b>
+              </div>
+            </div>
+
+            <div class="builder-price-box">
+              <small>Вартість бургера</small>
+              <strong id="customPrice">185 ₴</strong>
+            </div>
+
+            <button class="btn full" type="button" id="addCustomBurger">Додати свій бургер у кошик +</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- МОДУЛЬ 3: ТРЕКІНГ ЗАМОВЛЕННЯ -->
+    <section id="tracking">
+      <div class="wrap">
+        <div class="tracking-card">
+          <div>
+            <span class="eyebrow">Модуль 3 • Статус доставки</span>
+            <h2>Відстежити замовлення</h2>
+            <p class="sec-sub">Введіть номер вашого замовлення (наприклад: <code>101</code>, <code>102</code>, <code>103</code> або номер, отриманий після оформлення).</p>
+          </div>
+
+          <form id="trackForm" class="track-form" novalidate>
+            <input type="text" id="trackInput" placeholder="Введіть номер замовлення (напр. 101)..." aria-label="Номер замовлення">
+            <button class="btn" type="submit" id="trackBtn">Перевірити статус</button>
+          </form>
+
+          <p class="err" id="trackErr"></p>
+          <div id="trackResult" class="track-result hidden" role="status">
+            <div class="track-header">
+              <strong id="trackOrderTitle">Замовлення #101</strong>
+              <span class="status-pill" id="trackStatusBadge">Готується на грилі 🔥</span>
+            </div>
+            <p id="trackOrderDetails"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- МОДУЛЬ 4: КОШИК, ПРОМОКОД ТА ОФОРМЛЕННЯ ЗАМОВЛЕННЯ -->
+    <section id="checkout" class="contact">
+      <div class="wrap checkout-grid">
+        <!-- Ліва колонка: Кошик та Промокод -->
+        <div class="cart-panel">
+          <span class="eyebrow">Модуль 4 • Кошик та Доставка</span>
+          <h2>Ваше замовлення</h2>
+
+          <div class="free-delivery-bar">
+            <p id="deliveryHint">Безкоштовна доставка для замовлень від <b>600 ₴</b> (стандартна доставка — 80 ₴).</p>
+            <div class="progress-track">
+              <div class="progress-fill" id="deliveryProgress" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div id="cartList" class="cart-list">
+            <p class="cart-empty">Ваш кошик поки порожній. Додайте бургери з меню або конструктора!</p>
+          </div>
+
+          <div class="promo-box">
+            <label for="promoInput">Маєте промокод? (спробуйте <code>BURGER20</code> або <code>FREEDEL</code>)</label>
+            <div class="promo-row">
+              <input type="text" id="promoInput" placeholder="Введіть промокод...">
+              <button class="btn sm" type="button" id="applyPromoBtn">Застосувати</button>
+            </div>
+            <p id="promoMsg" class="promo-msg"></p>
+          </div>
+
+          <div class="totals-box">
+            <div class="tot-row"><span>Сума страв:</span><b id="subtotalPrice">0 ₴</b></div>
+            <div class="tot-row"><span>Знижка за промокодом:</span><b id="discountPrice">0 ₴</b></div>
+            <div class="tot-row"><span>Вартість доставки:</span><b id="deliveryPrice">0 ₴</b></div>
+            <div class="tot-row grand"><span>Разом до сплати:</span><strong id="finalTotalPrice">0 ₴</strong></div>
+          </div>
+        </div>
+
+        <!-- Права колонка: Форма доставки -->
+        <form id="orderForm" class="contact-form" novalidate>
+          <h3>Дані для доставки</h3>
+          <p class="err" id="eCart"></p>
+
+          <label for="name">Ваше ім’я *</label>
+          <input id="name" name="name" autocomplete="name" placeholder="Наприклад, Назарій" required>
+          <p class="err" id="eName"></p>
+
+          <label for="phone">Номер телефону *</label>
+          <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+380501234567" required>
+          <p class="err" id="ePhone"></p>
+
+          <label for="deliveryType">Спосіб отримання</label>
+          <select id="deliveryType">
+            <option value="courier">🛵 Доставка кур’єром за адресою</option>
+            <option value="pickup">🏃 Самовивіз із бургерної (вул. Хрещатик, 24) — доставка 0 ₴</option>
+          </select>
+
+          <div id="addressGroup">
+            <label for="address">Адреса доставки (вулиця, будинок, під’їзд) *</label>
+            <input id="address" name="address" placeholder="Наприклад: вул. Січових Стрільців, 15, кв. 42">
+            <p class="err" id="eAddress"></p>
+          </div>
+
+          <label for="paymentMethod">Спосіб оплати</label>
+          <select id="paymentMethod">
+            <option value="card">💳 Карткою кур’єру / Apple Pay</option>
+            <option value="cash">💵 Готівкою при отриманні</option>
+          </select>
+
+          <label for="comment">Коментар до замовлення</label>
+          <textarea id="comment" rows="2" placeholder="Код домофона, кількість серветок, без цибулі..."></textarea>
+
+          <button class="btn full" type="submit" id="submitOrderBtn">Підтвердити замовлення</button>
+
+          <div class="ok hidden" id="orderOk" role="status"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- МОДАЛЬНЕ ВІКНО ДЕТАЛЕЙ СТРАВИ -->
+  <dialog id="itemModal" class="modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modalTitle">Страва</h3>
+        <button class="icon-btn" id="closeModal" type="button" aria-label="Закрити">✕</button>
+      </div>
+      <p class="modal-meta" id="modalMeta"></p>
+      <p id="modalDesc"></p>
+      <div class="modal-actions">
+        <button class="btn" type="button" id="modalAddBtn">Додати в кошик</button>
+      </div>
+    </div>
+  </dialog>
+
+  <footer>
+    <div class="wrap footer-row">
+      <span>© 2026 Smash &amp; Grill Craft Burgers. Щодня з 10:00 до 22:30.</span>
+      <span>Гаряча лінія: +38 (050) 777-88-99</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
