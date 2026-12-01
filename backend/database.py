@@ -64,6 +64,7 @@ def reset_db():
     if os.path.exists(DB_PATH):
         os.remove(DB_PATH)
         print("Стару базу видалено.")
+    init_db()
 
 def init_db():
     with get_connection() as conn:
@@ -91,7 +92,7 @@ def init_db():
                 """,
                 INITIAL_ORDERS,
             )
-            cursor.execute("""
+        cursor.execute("""
             CREATE TABLE IF NOT EXISTS menu_items (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 title TEXT NOT NULL,
@@ -169,6 +170,20 @@ def get_all_orders() -> list[dict]:
         cursor.execute("SELECT * FROM orders ORDER BY id DESC")
         return [dict(row) for row in cursor.fetchall()]
 
+def update_order_status(order_id: int, new_status: str) -> dict | None:
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            UPDATE orders SET status = ?
+            WHERE id = ?
+            """,
+            (new_status, order_id),
+        )
+        conn.commit()
+        if cursor.rowcount == 0:
+            return None
+        return get_order_by_id(order_id)
 
 def delete_order(order_id: int) -> bool:
     with get_connection() as conn:
