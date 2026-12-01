@@ -36,14 +36,31 @@ INITIAL_ORDERS = [
         "Доставлено ✅",
     ),
 ]
-
+INITIAL_MENU = [
+    (1, "Класик Смеш Бургер", "burgers", 215, "270 г", 0, "🍔", "Хіт",
+     "Соковита котлета з мармурової яловичини, подвійний сир Чеддер, мариновані огірки, карамелізована цибуля та фірмовий соус у булочці Бріош."),
+    (2, "Діабло Халапеньйо Смеш", "burgers", 245, "295 г", 1, "🌶️", "Гострий",
+     "Яловича смеш-котлета, сир Чеддер, багато перцю Халапеньйо, хрусткий бекон, томати та вогняний соус Шрірача-айолі."),
+    (3, "Техас BBQ Бекон Бургер", "burgers", 265, "310 г", 0, "🥓", "Крафт",
+     "Подвійна порція смаженого бекону, яловичина на грилі, кільця хрусткої цибулі фрі, Чеддер та димний соус BBQ."),
+    (4, "Кріспі Чікен Трюфель", "burgers", 205, "260 г", 0, "🍗", "Ніжний",
+     "Хрустке куряче філе у кукурудзяній паніровці, салат Айсберг, свіжі томати, пармезан і трюфельний соус."),
+    (5, "Дабл Чіз Смеш Комбо", "combos", 345, "680 г", 0, "🍱", "Вигідно -15%",
+     "Подвійний чізбургер (2 котлети), велика порція картоплі фрі з трюфельним соусом та банка крафтової коли 0.33 л."),
+    (6, "Хот Вінгз & Бургер Комбо", "combos", 375, "720 г", 1, "🔥", "Гостре комбо",
+     "Діабло Халапеньйо Бургер, 5 гострих курячих крилець у глазурі Баффало, картопляні діпи та напій."),
+    (7, "Батат Фрі з пармезаном", "snacks", 125, "190 г", 0, "🍟", "Снек",
+     "Хрусткий солодкий батат фрі, посипаний тертим витриманим пармезаном. Подається з трюфельним соусом."),
+    (8, "Крафтовий Лимонад Манго-Чилі", "drinks", 85, "400 мл", 1, "🥤", "Власне виробництво",
+     "Освіжаючий натуральний лимонад на основі пюре стиглого манго, соку лайма та легкої пікантної нотки чилі."),
+]
 
 def get_connection():
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
 
-def init_db():
+def reset_db():
     if os.path.exists(DB_PATH):
         os.remove(DB_PATH)
         print("Стару базу видалено.")
@@ -74,8 +91,54 @@ def init_db():
                 """,
                 INITIAL_ORDERS,
             )
+            cursor.execute("""
+            CREATE TABLE IF NOT EXISTS menu_items (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL,
+                category TEXT NOT NULL,
+                price INTEGER NOT NULL,
+                weight TEXT NOT NULL,
+                spicy INTEGER NOT NULL DEFAULT 0,
+                emoji TEXT DEFAULT '',
+                badge TEXT DEFAULT '',
+                description TEXT NOT NULL
+            )
+        """)
+
+        cursor.execute("SELECT COUNT(*) as cnt FROM menu_items")
+        if cursor.fetchone()["cnt"] == 0:
+            cursor.executemany(
+                """
+                INSERT INTO menu_items (id, title, category, price, weight, spicy, emoji, badge, description)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                INITIAL_MENU
+            )
         conn.commit()
 
+
+def get_menu(category: str | None = None, spicy_only: bool = False) -> list[dict]:
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        query = "SELECT * FROM menu_items WHERE 1=1"
+        params = []
+
+        if category and category != "all":
+            query += " AND category = ?"
+            params.append(category)
+
+        if spicy_only:
+            query += " AND spicy = 1"
+
+        query += " ORDER BY id"
+        cursor.execute(query, params)
+
+        items = []
+        for row in cursor.fetchall():
+            item = dict(row)
+            item["spicy"] = bool(item["spicy"])  # перетворюємо 0/1 назад у False/True
+            items.append(item)
+        return items
 
 def create_order(name: str, phone: str, address: str, items: str, total_price: int, promo_code: str = "") -> dict:
     with get_connection() as conn:
