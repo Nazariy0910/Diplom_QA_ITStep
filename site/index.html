@@ -270,49 +270,73 @@
             <div class="tot-row"><span>Вартість доставки:</span><b id="deliveryPrice">0 ₴</b></div>
             <div class="tot-row grand"><span>Разом до сплати:</span><strong id="finalTotalPrice">0 ₴</strong></div>
           </div>
-        </div>
 
-        <!-- Права колонка: Форма доставки -->
-        <form id="orderForm" class="contact-form" novalidate>
-          <h3>Дані для доставки</h3>
           <p class="err" id="eCart"></p>
-
-          <label for="name">Ваше ім’я *</label>
-          <input id="name" name="name" autocomplete="name" placeholder="Наприклад, Назарій" required>
-          <p class="err" id="eName"></p>
-
-          <label for="phone">Номер телефону *</label>
-          <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+380501234567" required>
-          <p class="err" id="ePhone"></p>
-
-          <label for="deliveryType">Спосіб отримання</label>
-          <select id="deliveryType">
-            <option value="courier">🛵 Доставка кур’єром за адресою</option>
-            <option value="pickup">🏃 Самовивіз із бургерної (вул. Хрещатик, 24) — доставка 0 ₴</option>
-          </select>
-
-          <div id="addressGroup">
-            <label for="address">Адреса доставки (вулиця, будинок, під’їзд) *</label>
-            <input id="address" name="address" placeholder="Наприклад: вул. Січових Стрільців, 15, кв. 42">
-            <p class="err" id="eAddress"></p>
-          </div>
-
-          <label for="paymentMethod">Спосіб оплати</label>
-          <select id="paymentMethod">
-            <option value="card">💳 Карткою кур’єру / Apple Pay</option>
-            <option value="cash">💵 Готівкою при отриманні</option>
-          </select>
-
-          <label for="comment">Коментар до замовлення</label>
-          <textarea id="comment" rows="2" placeholder="Код домофона, кількість серветок, без цибулі..."></textarea>
-
-          <button class="btn full" type="submit" id="submitOrderBtn">Підтвердити замовлення</button>
-
+          <button class="btn full checkout-open-btn" type="button" id="openCheckoutBtn">Оформити замовлення</button>
           <div class="ok hidden" id="orderOk" role="status"></div>
-        </form>
+        </div>
       </div>
     </section>
   </main>
+
+  <!-- МОДАЛЬНЕ ВІКНО ОФОРМЛЕННЯ ЗАМОВЛЕННЯ -->
+  <dialog id="checkoutModal" class="modal checkout-modal" aria-labelledby="checkoutModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="checkoutModalTitle">Оформлення замовлення</h3>
+        <button class="icon-btn" id="closeCheckoutModal" type="button" aria-label="Закрити">✕</button>
+      </div>
+
+      <div class="modal-summary" id="modalOrderSummary"></div>
+
+      <form id="orderForm" class="checkout-modal-form" novalidate>
+        <label for="name">Ваше ім’я *</label>
+        <input id="name" name="name" autocomplete="name" placeholder="Наприклад, Назарій" required>
+        <p class="err" id="eName"></p>
+
+        <label for="phone">Номер телефону *</label>
+        <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+380501234567" required>
+        <p class="err" id="ePhone"></p>
+
+        <label for="deliveryType">Спосіб отримання</label>
+        <select id="deliveryType">
+          <option value="courier">🛵 Доставка кур’єром за адресою</option>
+          <option value="pickup">🏃 Самовивіз із бургерної (вул. Хрещатик, 24) — доставка 0 ₴</option>
+        </select>
+
+        <div id="addressGroup">
+          <label for="address">Адреса доставки (вулиця, будинок, під’їзд) *</label>
+          <input id="address" name="address" placeholder="Наприклад: вул. Січових Стрільців, 15, кв. 42">
+          <p class="err" id="eAddress"></p>
+        </div>
+
+        <fieldset class="payment-fieldset">
+          <legend>Спосіб оплати</legend>
+          <div class="payment-options">
+            <label class="payment-option">
+              <input type="radio" name="paymentMethod" value="card" checked>
+              <span>💳 Карткою кур’єру / Apple Pay</span>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="paymentMethod" value="online">
+              <span>🌐 Карткою онлайн (Visa / Mastercard)</span>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="paymentMethod" value="cash">
+              <span>💵 Готівкою при отриманні</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <label for="comment">Коментар до замовлення</label>
+        <textarea id="comment" rows="2" placeholder="Код домофона, кількість серветок, без цибулі..."></textarea>
+
+        <div class="modal-actions">
+          <button class="btn full" type="submit" id="submitOrderBtn">Підтвердити замовлення</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
 
   <!-- МОДАЛЬНЕ ВІКНО ДЕТАЛЕЙ СТРАВИ -->
   <dialog id="itemModal" class="modal">

@@ -764,9 +764,15 @@ textarea {
 
 .checkout-grid {
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  gap: 44px;
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto;
+  gap: 28px;
   align-items: start;
+}
+
+.checkout-open-btn {
+  margin-top: 16px;
 }
 
 .free-delivery-bar {
@@ -997,6 +1003,92 @@ textarea {
 
 .modal-actions {
   margin-top: 20px;
+}
+
+.checkout-modal {
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-summary {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin: 14px 0 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.95rem;
+}
+
+.modal-summary strong {
+  color: var(--accent);
+  font-family: "Archivo", sans-serif;
+  font-size: 1.15rem;
+  white-space: nowrap;
+}
+
+.checkout-modal-form label:first-child {
+  margin-top: 10px;
+}
+
+.payment-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 14px 0 0;
+}
+
+.payment-fieldset legend {
+  font-weight: 700;
+  font-size: 0.92rem;
+  margin-bottom: 8px;
+}
+
+.payment-options {
+  display: grid;
+  gap: 8px;
+}
+
+.payment-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  cursor: pointer;
+  font-weight: 600;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.payment-option:has(input:checked) {
+  border-color: var(--accent);
+  background: rgba(255, 90, 31, 0.08);
+}
+
+.payment-option input {
+  width: auto;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.modal .err {
+  color: #d92d20;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .modal .err {
+    color: #fda29b;
+  }
+}
+
+:root[data-theme="dark"] .modal .err {
+  color: #fda29b;
 }
 
 footer {

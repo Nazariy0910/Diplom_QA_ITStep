@@ -452,6 +452,50 @@
     renderCart();
   });
 
+  var checkoutModal = $('checkoutModal');
+  var PAYMENT_LABELS = {
+    card: 'Карткою кур’єру / Apple Pay',
+    online: 'Карткою онлайн (Visa / Mastercard)',
+    cash: 'Готівкою при отриманні'
+  };
+
+  function updateCheckoutModalSummary() {
+    var totals = calculateTotals();
+    var count = cart.reduce(function (sum, item) { return sum + item.qty; }, 0);
+    $('modalOrderSummary').innerHTML =
+      '<span>Позицій у кошику: <b>' + count + '</b></span>' +
+      '<span>До сплати: <strong>' + totals.finalTotal + ' ₴</strong></span>';
+  }
+
+  $('openCheckoutBtn').addEventListener('click', function () {
+    $('eCart').textContent = '';
+    $('orderOk').classList.add('hidden');
+
+    if (cart.length === 0) {
+      $('eCart').textContent = 'Додайте хоча б одну страву в кошик перед оформленням замовлення.';
+      return;
+    }
+
+    $('eName').textContent = '';
+    $('ePhone').textContent = '';
+    $('eAddress').textContent = '';
+    updateCheckoutModalSummary();
+
+    if (typeof checkoutModal.showModal === 'function') {
+      checkoutModal.showModal();
+    }
+  });
+
+  $('closeCheckoutModal').addEventListener('click', function () {
+    checkoutModal.close();
+  });
+
+  checkoutModal.addEventListener('click', function (e) {
+    if (e.target === checkoutModal) {
+      checkoutModal.close();
+    }
+  });
+
   $('deliveryType').addEventListener('change', function () {
     var isPickup = $('deliveryType').value === 'pickup';
     if (isPickup) {
@@ -461,6 +505,7 @@
       $('addressGroup').classList.remove('hidden');
     }
     renderCart();
+    updateCheckoutModalSummary();
   });
 
   // Оформлення замовлення
@@ -470,6 +515,8 @@
     var phone = $('phone').value.trim();
     var deliveryType = $('deliveryType').value;
     var address = $('address').value.trim();
+    var paymentEl = document.querySelector('input[name="paymentMethod"]:checked');
+    var paymentMethod = paymentEl ? paymentEl.value : 'card';
     var valid = true;
 
     $('eCart').textContent = '';
@@ -480,7 +527,8 @@
 
     if (cart.length === 0) {
       $('eCart').textContent = 'Додайте хоча б одну страву в кошик перед оформленням замовлення.';
-      valid = false;
+      checkoutModal.close();
+      return;
     }
 
     if (name.length < 2) {
@@ -503,11 +551,13 @@
 
     var totals = calculateTotals();
     var itemsSummary = cart.map(function (i) { return i.title + ' x' + i.qty; }).join(', ');
+    var paymentLabel = PAYMENT_LABELS[paymentMethod] || paymentMethod;
 
     var payload = {
       name: name,
       phone: phone,
       address: deliveryType === 'pickup' ? 'Самовивіз' : address,
+      payment_method: paymentMethod,
       items: itemsSummary,
       total_price: totals.finalTotal,
       promo_code: activePromo || ''
@@ -518,12 +568,14 @@
     function finishOrder(orderId) {
       DEMO_ORDERS[String(orderId)] = {
         status: 'Прийнято — Готується на грилі 🔥',
-        details: 'Клієнт: ' + name + ' • ' + itemsSummary + ' • До сплати: ' + totals.finalTotal + ' ₴'
+        details: 'Клієнт: ' + name + ' • ' + itemsSummary + ' • Оплата: ' + paymentLabel + ' • До сплати: ' + totals.finalTotal + ' ₴'
       };
       okBox.innerHTML =
         '<b>Дякуємо, ' + name + '! Замовлення #' + orderId + ' прийнято!</b><br>' +
-        'Сума до сплати: <b>' + totals.finalTotal + ' ₴</b>. Ви можете перевірити статус за номером <code>' + orderId + '</code> у блоці трекінгу.';
+        'Оплата: <b>' + paymentLabel + '</b> • Сума до сплати: <b>' + totals.finalTotal + ' ₴</b>.<br>' +
+        'Ви можете перевірити статус за номером <code>' + orderId + '</code> у блоці трекінгу.';
       okBox.classList.remove('hidden');
+      checkoutModal.close();
       cart = [];
       renderCart();
     }
