@@ -79,3 +79,27 @@ def test_create_order_api_and_verify_in_db(base_url):
     del_res = requests.delete(f"{base_url}/api/orders/{order_id}", timeout=5)
     assert del_res.status_code == 200
     assert database.get_order_by_id(order_id) is None
+
+def test_get_nonexistent_order_returns_404(base_url):
+    # 1. Act: запитуємо неіснуюче замовлення №99999
+    res = requests.get(f"{base_url}/api/orders/99999", timeout=5)
+
+    # 2. Assert: сервер має повернути 404 (а не 500 Internal Server Error) і зрозуміле повідомлення
+    assert res.status_code == 404
+    assert res.json()["detail"] == "Замовлення не знайдено"
+
+def test_create_order_invalid_payload_returns_422(base_url):
+    # 1. Arrange: спеціально ламаємо дані (немає phone, а total_price — текст замість числа)
+    bad_payload = {
+        "name": "Тест Помилки",
+        "address": "вул. Тестова, 1",
+        "items": "Бургер x1",
+        "total_price": "не число",
+    }
+
+    # 2. Act: відправляємо зламаний JSON на сервер
+    res = requests.post(f"{base_url}/api/orders", json=bad_payload, timeout=5)
+
+    # 3. Assert: FastAPI + Pydantic мають відхилити запит зі статусом 422
+    assert res.status_code == 422
+    assert "detail" in res.json()
