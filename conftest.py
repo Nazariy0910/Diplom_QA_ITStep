@@ -1,6 +1,12 @@
 # Файл фікстур PyTest (conftest.py)
 # Тут ми поступово додамо фікстури для підключення до БД SQLite, запуску API та браузера Selenium.
 import pytest
+import socket
+import threading
+import time
+import requests
+import uvicorn
+from backend.app import app
 from backend import database
 
 @pytest.fixture
@@ -11,3 +17,32 @@ def fresh_db(tmp_path, monkeypatch): # Створюємо шлях до тимч
     
     database.init_db()
     return test_db_path
+
+def _is_port_open(host: str, port: int) -> bool:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.settimeout(0.5)
+        return s.connect_ex((host, port)) == 0
+
+
+@pytest.fixture(scope="session")
+def base_url() -> str:
+    """Автоматично піднімає FastAPI-сервер у фоні на час усіх API та UI тестів."""
+    host = "127.0.0.1"
+    port = 8000
+    url = f"http://{host}:{port}"
+
+    if not _is_port_open(host, port):
+        config = uvicorn.Config(app, host=host, port=port, log_level="warning")
+        server = uvicorn.Server(config)
+        thread = threading.Thread(target=server.run, daemon=True)
+        thread.start()
+
+        # Чекаємо, поки сервер відповість 200 OK
+        for _ in range(30):
+            try:
+                if requests.get(f"{url}/api/health", timeout=0.5).status_code == 200:
+                    break
+            except Exception:
+                time.sleep(0.2)
+
+    return url
