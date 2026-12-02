@@ -1,11 +1,10 @@
 # Файл фікстур PyTest (conftest.py)
 # Тут ми поступово додамо фікстури для підключення до БД SQLite, запуску API та браузера Selenium.
 import pytest
-import socket
-import threading
-import time
-import requests
-import uvicorn
+import socket, threading, time, requests, uvicorn
+import os
+from selenium import webdriver
+from selenium.webdriver.chrome.options import Options
 from backend.app import app
 from backend import database
 
@@ -46,3 +45,18 @@ def base_url() -> str:
                 time.sleep(0.2)
 
     return url
+
+@pytest.fixture(scope="function")
+def driver():
+    """Відкриває браузер Chrome перед кожним UI-тестом і закриває після нього."""
+    options = Options()
+    # Якщо задати HEADLESS=1 (наприклад, у GitHub Actions CI), Chrome працюватиме без вікна
+    if os.environ.get("HEADLESS", "0") == "1" or os.environ.get("CI"):
+        options.add_argument("--headless=new")
+    options.add_argument("--no-sandbox")
+    options.add_argument("--disable-dev-shm-usage")
+    options.add_argument("--window-size=1440,900")
+
+    drv = webdriver.Chrome(options=options)
+    yield drv
+    drv.quit()
