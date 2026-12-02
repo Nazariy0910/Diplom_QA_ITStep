@@ -66,9 +66,12 @@ def reset_db():
         print("Стару базу видалено.")
     init_db()
 
-def init_db():
+def init_db(reset: bool = True):
     with get_connection() as conn:
         cursor = conn.cursor()
+        if reset:
+            cursor.execute("DROP TABLE IF EXISTS orders")
+            cursor.execute("DROP TABLE IF EXISTS menu_items")
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS orders (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -192,6 +195,24 @@ def delete_order(order_id: int) -> bool:
         conn.commit()
         return cursor.rowcount > 0
 
+def update_order_status(order_id: int, new_status: str) -> bool:
+    """SQL UPDATE: Змінює статус існуючого замовлення."""
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "UPDATE orders SET status = ? WHERE id = ?",
+            (new_status, order_id),
+        )
+        conn.commit()
+        return cursor.rowcount > 0
+
+
+def get_orders_by_phone(phone: str) -> list[dict]:
+    """SQL SELECT: Знаходить усі замовлення клієнта за номером телефону."""
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM orders WHERE phone = ?", (phone,))
+        return [dict(row) for row in cursor.fetchall()]
 
 if __name__ == "__main__":
     init_db()
