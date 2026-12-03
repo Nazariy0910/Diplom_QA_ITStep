@@ -19,6 +19,14 @@ class MainPage(BasePage):
     BTN_ADD_CUSTOM = (By.ID, "addCustomBurger")
     CART_COUNT = (By.ID, "cartCount")
 
+    # --- Локатори Кошика та Промокодів ---
+    BTN_HERO_COMBO = (By.ID, "addHeroCombo")
+    PROMO_INPUT = (By.ID, "promoInput")
+    BTN_APPLY_PROMO = (By.ID, "applyPromoBtn")
+    PROMO_MSG = (By.ID, "promoMsg")
+    DELIVERY_PRICE = (By.ID, "deliveryPrice")
+    DISCOUNT_PRICE = (By.ID, "discountPrice")
+    FINAL_TOTAL_PRICE = (By.ID, "finalTotalPrice")
     # --- Дії користувача ---
     def get_hero_title(self) -> str:
         return self.get_text(self.HERO_TITLE)
@@ -56,3 +64,20 @@ class MainPage(BasePage):
 
     def get_cart_count(self) -> str:
         return self.get_text(self.CART_COUNT)
+
+    def add_hero_combo_to_cart(self) -> None:
+        self.click(self.BTN_HERO_COMBO)
+
+    def apply_promo_code(self, code: str) -> str:
+        self.type_text(self.PROMO_INPUT, code)
+        self.click(self.BTN_APPLY_PROMO)
+        return self.get_text(self.PROMO_MSG)
+
+    def get_delivery_price(self) -> str:
+        return self.get_text(self.DELIVERY_PRICE)
+
+    def get_discount_price(self) -> str:
+        return self.get_text(self.DISCOUNT_PRICE)
+
+    def get_final_total_price(self) -> str:
+        return self.get_text(self.FINAL_TOTAL_PRICE)

@@ -29,15 +29,7 @@ def test_menu_filtering_burgers(driver, base_url):
     ],
 )
 
-def test_builder_change_patty_updates_price(driver, base_url):
-    page = MainPage(driver, base_url)
-    page.open()
 
-    # За замовчуванням ціна 185 ₴, обираємо подвійну котлету за "275"
-    page.select_patty("275")
-
-    assert page.get_custom_burger_price() == "275 ₴"
-    
 def test_menu_filtering_by_category(driver, base_url, category, expected_count):
     # 1. Arrange: відкриваємо сторінку
     page = MainPage(driver, base_url)
@@ -65,3 +57,28 @@ def test_custom_burger_builder_and_add_to_cart(driver, base_url):
     # 4. Act & Assert: додаємо авторський бургер у кошик і перевіряємо лічильник у шапці
     page.add_custom_burger_to_cart()
     assert page.get_cart_count() == "1"
+
+def test_builder_change_patty_updates_price(driver, base_url):
+    page = MainPage(driver, base_url)
+    page.open()
+
+    # За замовчуванням ціна 185 ₴, обираємо подвійну котлету за "275"
+    page.select_patty("275")
+
+    assert page.get_custom_burger_price() == "275 ₴"
+
+def test_promo_code_burger20_and_delivery_free(driver, base_url):
+    page = MainPage(driver, base_url)
+    page.open()
+        # Крок 1: Додаємо 1 комбо (345 ₴ < 600 ₴ -> доставка 80 ₴, разом 425 ₴)        
+    page.add_hero_combo_to_cart()
+    assert page.get_delivery_price() == "80 ₴"
+    assert page.get_final_total_price() == "425 ₴"
+    
+            # Крок 2: Вводимо промокод BURGER20 (-20% = 69 ₴ -> разом 356 ₴)
+    promo_text = page.apply_promo_code("BURGER20")
+    assert "BURGER20" in promo_text
+    assert "69 ₴" in page.get_discount_price()
+    assert page.get_final_total_price() == "356 ₴"
+    
+    
