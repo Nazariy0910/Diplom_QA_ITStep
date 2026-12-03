@@ -48,18 +48,25 @@ jobs:
           ref: gh-pages
           path: gh-pages
 
-      - name: 7. Build Allure HTML Report
+      - name: 7. Prepare Allure history folder
+        if: always()
+        run: |
+          mkdir -p allure-history
+          if [ -d "gh-pages/history" ]; then cp -r gh-pages/history allure-history/; fi
+
+      - name: 8. Build Allure HTML Report
         uses: simple-elf/allure-report-action@v1.8
         if: always()
         with:
           allure_results: allure-results
           allure_history: allure-history
+          allure_report: allure-report
           keep_reports: 20
 
-      - name: 8. Publish Allure Report to GitHub Pages
+      - name: 9. Publish Allure Report to GitHub Pages
         if: always() && github.ref == 'refs/heads/main'
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: gh-pages
-          publish_dir: allure-history
+          publish_dir: allure-report
