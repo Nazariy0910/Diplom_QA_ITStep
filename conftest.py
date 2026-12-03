@@ -1,6 +1,7 @@
 # Файл фікстур PyTest (conftest.py)
 # Тут ми поступово додамо фікстури для підключення до БД SQLite, запуску API та браузера Selenium.
 import pytest
+import allure
 import socket, threading, time, requests, uvicorn
 import os
 from selenium import webdriver
@@ -47,7 +48,7 @@ def base_url() -> str:
     return url
 
 @pytest.fixture(scope="function")
-def driver():
+def driver(request):
     """Відкриває браузер Chrome перед кожним UI-тестом і закриває після нього."""
     options = Options()
     # Якщо задати HEADLESS=1 (наприклад, у GitHub Actions CI), Chrome працюватиме без вікна
@@ -59,4 +60,23 @@ def driver():
 
     drv = webdriver.Chrome(options=options)
     yield drv
+
+    # Якщо тест впав — автоматично прикріплюємо скріншот у звіт Allure
+    if hasattr(request.node, "rep_call") and request.node.rep_call.failed:
+        try:
+            allure.attach(
+                drv.get_screenshot_as_png(),
+                name="screenshot_on_failure",
+                attachment_type=allure.attachment_type.PNG,
+            )
+        except Exception:
+            pass
+
     drv.quit()
+
+
+@pytest.hookimpl(tryfirst=True, hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    outcome = yield
+    rep = outcome.get_result()
+    setattr(item, "rep_" + rep.when, rep)

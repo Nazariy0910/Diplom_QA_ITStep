@@ -2,6 +2,7 @@
 # Тут ми напишемо UI та End-to-End автотести з використанням Page Object Model та Allure.
 import pytest
 from pages.main_page import MainPage
+from backend import database
 
 def test_menu_filtering_burgers(driver, base_url):
     # 1. Arrange: відкриваємо головну сторінку у Chrome
@@ -80,5 +81,34 @@ def test_promo_code_burger20_and_delivery_free(driver, base_url):
     assert "BURGER20" in promo_text
     assert "69 ₴" in page.get_discount_price()
     assert page.get_final_total_price() == "356 ₴"
-    
+
+def test_e2e_place_order_verify_db_and_track(driver, base_url):
+    page = MainPage(driver, base_url)
+    page.open()
+
+# 1. Додаємо комбо (345 + 80 доставка = 425 ₴) і оформлюємо замовлення в UI
+    test_phone = "+380507776655"
+    page.add_hero_combo_to_cart()
+    ok_text = page.place_order(
+        name="Назарій E2E",
+        phone=test_phone,
+        address="вул. Перемоги, 25",
+    )
+    assert "Назарій E2E" in ok_text
+    assert "425 ₴" in ok_text
+
+    # 2. Перевіряємо запис у базі даних SQLite
+    orders = database.get_orders_by_phone(test_phone)
+    assert len(orders) >= 1
+    saved_order = orders[-1]
+    order_id = saved_order["id"]
+    assert saved_order["name"] == "Назарій E2E"
+    assert saved_order["total_price"] == 425
+
+    # 3. Перевіряємо статус цього замовлення через блок Трекінгу на сайті
+    status_text = page.track_order(order_id)
+    assert "Готується на грилі" in status_text
+
+    # 4. Прибираємо тестове замовлення з БД
+    assert database.delete_order(order_id) is True
     

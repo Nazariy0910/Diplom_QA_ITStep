@@ -27,6 +27,18 @@ class MainPage(BasePage):
     DELIVERY_PRICE = (By.ID, "deliveryPrice")
     DISCOUNT_PRICE = (By.ID, "discountPrice")
     FINAL_TOTAL_PRICE = (By.ID, "finalTotalPrice")
+
+        # --- Локатори Оформлення замовлення та Трекінгу ---
+    INPUT_NAME = (By.ID, "name")
+    INPUT_PHONE = (By.ID, "phone")
+    INPUT_ADDRESS = (By.ID, "address")
+    BTN_SUBMIT_ORDER = (By.ID, "submitOrderBtn")
+    ORDER_OK = (By.ID, "orderOk")
+    BTN_OPEN_CHECKOUT = (By.ID, "openCheckoutBtn")
+
+    TRACK_INPUT = (By.ID, "trackInput")
+    BTN_TRACK = (By.ID, "trackBtn")
+    TRACK_STATUS = (By.ID, "trackStatusBadge")
     # --- Дії користувача ---
     def get_hero_title(self) -> str:
         return self.get_text(self.HERO_TITLE)
@@ -81,3 +93,16 @@ class MainPage(BasePage):
 
     def get_final_total_price(self) -> str:
         return self.get_text(self.FINAL_TOTAL_PRICE)
+    
+    def place_order(self, name: str, phone: str, address: str) -> str:
+        self.click(self.BTN_OPEN_CHECKOUT)
+        self.type_text(self.INPUT_NAME, name)
+        self.type_text(self.INPUT_PHONE, phone)
+        self.type_text(self.INPUT_ADDRESS, address)
+        self.click(self.BTN_SUBMIT_ORDER)
+        return self.get_text(self.ORDER_OK)
+
+    def track_order(self, order_id: int) -> str:
+        self.type_text(self.TRACK_INPUT, str(order_id))
+        self.click(self.BTN_TRACK)
+        return self.get_text(self.TRACK_STATUS)
