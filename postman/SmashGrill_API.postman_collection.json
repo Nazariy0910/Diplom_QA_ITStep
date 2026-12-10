@@ -1,0 +1,333 @@
+{
+  "info": {
+    "name": "Smash & Grill — Burger Delivery API",
+    "_postman_id": "d4e5f6a1-8b2c-4d9e-9a11-2b3c4d5e6f70",
+    "description": "Колекція REST API запитів та автотестів для дипломного проєкту QA Automation (FastAPI + SQLite).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "created_order_id",
+      "value": "104",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health Check (GET /api/health)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Service is Smash & Grill', function () {",
+              "    var json = pm.response.json();",
+              "    pm.expect(json.status).to.eql('ok');",
+              "    pm.expect(json.service).to.eql('Smash & Grill');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "health"]
+        }
+      }
+    },
+    {
+      "name": "2. Get Full Menu (GET /api/menu)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Menu contains 8 items', function () {",
+              "    var items = pm.response.json();",
+              "    pm.expect(items).to.be.an('array');",
+              "    pm.expect(items.length).to.eql(8);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/menu",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "menu"]
+        }
+      }
+    },
+    {
+      "name": "3. Filter Menu: Burgers (GET /api/menu?category=burgers)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Returns 4 burgers', function () {",
+              "    var items = pm.response.json();",
+              "    pm.expect(items.length).to.eql(4);",
+              "    items.forEach(function(item) {",
+              "        pm.expect(item.category).to.eql('burgers');",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/menu?category=burgers",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "menu"],
+          "query": [
+            { "key": "category", "value": "burgers" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. Filter Menu: Spicy Only (GET /api/menu?spicy_only=true)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('All returned items are spicy', function () {",
+              "    var items = pm.response.json();",
+              "    pm.expect(items.length).to.eql(3);",
+              "    items.forEach(function(item) {",
+              "        pm.expect(item.spicy).to.eql(true);",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/menu?spicy_only=true",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "menu"],
+          "query": [
+            { "key": "spicy_only", "value": "true" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. Get Order #101 (GET /api/orders/101)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Order 101 belongs to Олександр', function () {",
+              "    var order = pm.response.json();",
+              "    pm.expect(order.id).to.eql(101);",
+              "    pm.expect(order.name).to.eql('Олександр');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/orders/101",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "orders", "101"]
+        }
+      }
+    },
+    {
+      "name": "6. Get Nonexistent Order - 404 (GET /api/orders/99999)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 404 Not Found', function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/orders/99999",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "orders", "99999"]
+        }
+      }
+    },
+    {
+      "name": "7. Create Order - Positive 201 (POST /api/orders)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201 Created', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.test('Saves created_order_id', function () {",
+              "    var order = pm.response.json();",
+              "    pm.expect(order.id).to.be.a('number');",
+              "    pm.collectionVariables.set('created_order_id', order.id);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman Тест\",\n  \"phone\": \"+380501112233\",\n  \"address\": \"вул. Хрещатик, 24\",\n  \"items\": \"Техас BBQ Бекон Бургер x1\",\n  \"total_price\": 265,\n  \"promo_code\": \"\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/orders",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "orders"]
+        }
+      }
+    },
+    {
+      "name": "8. Create Order - Negative 422 (POST /api/orders)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 422 Unprocessable Entity', function () {",
+              "    pm.response.to.have.status(422);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Тест Помилки\",\n  \"address\": \"вул. Тестова, 1\",\n  \"items\": \"Бургер x1\",\n  \"total_price\": \"не число\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/orders",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "orders"]
+        }
+      }
+    },
+    {
+      "name": "9. Update Order Status (PATCH /api/orders/{{created_order_id}})",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Доставлено ✅\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/orders/{{created_order_id}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "orders", "{{created_order_id}}"]
+        }
+      }
+    },
+    {
+      "name": "10. Delete Test Order (DELETE /api/orders/{{created_order_id}})",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Order deleted', function () {",
+              "    pm.expect(pm.response.json().deleted).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/orders/{{created_order_id}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "orders", "{{created_order_id}}"]
+        }
+      }
+    }
+  ]
+}
